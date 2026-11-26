@@ -162,12 +162,16 @@ def generate_pdf_report(target_url: str, score_data: dict, issues: list[dict]) -
             safe_explanation = html.escape(str(explanation))
             safe_elem = html.escape(str(elem))
             safe_fix = html.escape(str(fix))
+            safe_page = html.escape(str(issue.get('page_number', 'Page 1')))
+            line_no = issue.get('line_number', 'N/A')
 
             issue_content = [
                 Paragraph(f"<b>#{idx}. [{safe_rule_id}] {safe_rule_name}</b> &mdash; <i>{safe_severity}</i> ({safe_wcag})", styles['Heading3']),
+                Paragraph(f"<b>Location:</b> <font color='#2563EB'>{safe_page}</font> &bull; <b>Source Line:</b> <font color='#DC2626'>Line {line_no}</font>", styles['Normal']),
+                Spacer(1, 2),
                 Paragraph(f"<b>Problem:</b> {safe_explanation}", styles['Normal']),
                 Spacer(1, 3),
-                Paragraph("<b>Offending HTML Snippet:</b>", styles['Normal']),
+                Paragraph(f"<b>Offending HTML Snippet (Line {line_no}):</b>", styles['Normal']),
                 Paragraph(safe_elem, code_style),
                 Spacer(1, 3),
                 Paragraph("<b>Recommended Code-Level Fix:</b>", styles['Normal']),

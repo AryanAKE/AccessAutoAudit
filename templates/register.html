@@ -1,55 +1,49 @@
 {% extends 'base.html' %}
 
-{% block title %}Create Account — Accessibility Auto-Audit{% endblock %}
+{% block title %}Create Account &mdash; AccessAutoAudit{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-5 col-lg-4">
-            <div class="card card-custom p-4 shadow-sm">
+            
+            <div class="pro-card p-4 shadow-sm">
                 <div class="text-center mb-4">
-                    <span class="brand-badge fs-4 p-2 mb-2 d-inline-block">
+                    <div class="brand-icon mx-auto mb-3" style="width: 36px; height: 36px; border-radius: 9px; font-size: 1.15rem;">
                         <i class="bi bi-person-plus"></i>
-                    </span>
-                    <h3 class="fw-bold text-dark mb-1">Create Account</h3>
-                    <p class="text-muted small">Sign up to unlock historical scan tracking</p>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-1" style="letter-spacing: -0.02em;">Create Account</h4>
+                    <p class="text-secondary small mb-0">Register to access persistent scan histories</p>
                 </div>
 
                 <form method="POST" action="{{ url_for('register') }}">
                     <div class="mb-3">
-                        <label for="username" class="form-label small fw-semibold text-secondary">Choose a Username</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
-                            <input type="text" class="form-control border-start-0" id="username" name="username" required autofocus placeholder="e.g. aryan_audit">
-                        </div>
+                        <label for="username" class="form-label small fw-medium text-secondary mb-1">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus placeholder="e.g. aryan_dev" style="border-radius: 8px; font-size: 0.9rem;">
                     </div>
 
                     <div class="mb-3">
-                        <label for="password" class="form-label small fw-semibold text-secondary">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
-                            <input type="password" class="form-control border-start-0" id="password" name="password" minlength="6" required placeholder="At least 6 characters">
-                        </div>
+                        <label for="password" class="form-label small fw-medium text-secondary mb-1">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" minlength="6" required placeholder="Minimum 6 characters" style="border-radius: 8px; font-size: 0.9rem;">
                     </div>
 
                     <div class="mb-4">
-                        <label for="confirm_password" class="form-label small fw-semibold text-secondary">Confirm Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-check-circle"></i></span>
-                            <input type="password" class="form-control border-start-0" id="confirm_password" name="confirm_password" minlength="6" required placeholder="Repeat password">
-                        </div>
+                        <label for="confirm_password" class="form-label small fw-medium text-secondary mb-1">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" required placeholder="Repeat password" style="border-radius: 8px; font-size: 0.9rem;">
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                        Register Account
+                    <button type="submit" class="btn-pro-primary w-100 py-2">
+                        <span>Register Account</span>
+                        <i class="bi bi-arrow-right"></i>
                     </button>
                 </form>
 
-                <div class="text-center mt-4 pt-3 border-top text-muted small">
+                <div class="text-center mt-4 pt-3 border-top text-secondary small">
                     Already registered? 
-                    <a href="{{ url_for('login') }}" class="text-primary fw-semibold text-decoration-none">Sign in here</a>
+                    <a href="{{ url_for('login') }}" class="text-dark fw-semibold text-decoration-underline ms-1">Sign in here</a>
                 </div>
             </div>
+
         </div>
     </div>
 </div>

@@ -48,6 +48,8 @@ class AccessibilityIssue(db.Model):
     rule_violated = db.Column(db.String(100), nullable=False)
     rule_id = db.Column(db.String(10), nullable=True)
     severity = db.Column(db.String(20), default='Medium')
+    line_number = db.Column(db.Integer, nullable=True)
+    page_number = db.Column(db.String(100), default='Page 1')
     html_snippet = db.Column(db.Text, nullable=False)
     recommended_fix = db.Column(db.Text, nullable=False)
     explanation = db.Column(db.Text, nullable=True)

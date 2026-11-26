@@ -76,8 +76,11 @@ def create_app(test_config=None):
             html_content = custom_html
             target_url = "Direct HTML Input"
 
+        # Determine page label
+        page_label = "Page 1 (Direct Input)" if not target_url or target_url == "Direct HTML Input" else "Page 1"
+
         # Execute Accessibility Rules Engine
-        issues = run_all_accessibility_checks(html_content)
+        issues = run_all_accessibility_checks(html_content, page_name=page_label)
 
         # Compute Score
         score_data = calculate_accessibility_score(issues)
@@ -99,6 +102,8 @@ def create_app(test_config=None):
                     rule_violated=iss.get('rule_name', 'Rule Violation'),
                     rule_id=iss.get('rule_id', 'R-00'),
                     severity=iss.get('severity', 'Medium'),
+                    line_number=iss.get('line_number'),
+                    page_number=iss.get('page_number', 'Page 1'),
                     html_snippet=iss.get('element', '')[:1000],
                     recommended_fix=iss.get('fix', '')[:1000],
                     explanation=iss.get('explanation', '')[:1000]
@@ -138,6 +143,8 @@ def create_app(test_config=None):
                 'rule_id': iss.rule_id,
                 'rule_name': iss.rule_violated,
                 'severity': iss.severity,
+                'line_number': iss.line_number or 1,
+                'page_number': iss.page_number or 'Page 1',
                 'element': iss.html_snippet,
                 'fix': iss.recommended_fix,
                 'explanation': iss.explanation,
@@ -168,6 +175,8 @@ def create_app(test_config=None):
                 'rule_id': iss.rule_id,
                 'rule_name': iss.rule_violated,
                 'severity': iss.severity,
+                'line_number': iss.line_number or 1,
+                'page_number': iss.page_number or 'Page 1',
                 'element': iss.html_snippet,
                 'fix': iss.recommended_fix,
                 'explanation': iss.explanation,

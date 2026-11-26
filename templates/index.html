@@ -1,251 +1,313 @@
 {% extends 'base.html' %}
 
-{% block title %}Accessibility Auto-Audit & Repair Assistant — Instant WCAG Audit{% endblock %}
+{% block title %}AccessAutoAudit &mdash; Automated Web Accessibility Engine & Remediation{% endblock %}
 
 {% block content %}
 <div class="container py-5">
-    <!-- Hero Header -->
-    <div class="row justify-content-center text-center mb-5">
-        <div class="col-lg-8">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold mb-3">
-                <i class="bi bi-shield-check me-1"></i> Automated WCAG 2.1 Audit & Code Remediation
-            </span>
-            <h1 class="display-5 fw-bold text-dark tracking-tight mb-3">
-                Make the Web Accessible for Everyone.
+    
+    <!-- Hero Section -->
+    <div class="row justify-content-center text-center pt-3 pb-4">
+        <div class="col-xl-9 col-lg-10">
+            
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 border rounded-pill bg-white shadow-sm" style="font-size: 0.78rem;">
+                <span class="badge rounded-circle p-1" style="background-color: #10b981;"></span>
+                <span class="fw-semibold text-secondary">WCAG 2.1 Conformance Engine</span>
+                <span class="text-faint">&bull;</span>
+                <span class="text-muted">Static DOM Inspection</span>
+            </div>
+
+            <h1 class="display-6 fw-bold text-dark tracking-tight mb-3" style="letter-spacing: -0.03em;">
+                Automated Web Accessibility Auditing &amp; Precision Code Remediation
             </h1>
-            <p class="lead text-muted mb-4">
-                Scan your web pages for accessibility violations in seconds. Get precise, actionable code snippets showing exactly how to fix each issue.
+            
+            <p class="text-secondary mx-auto mb-4" style="max-width: 640px; font-size: 1.05rem; line-height: 1.6;">
+                Evaluate production web pages against international accessibility standards. Detect structural DOM violations and review exact, code-level repair snippets before deployment.
             </p>
 
-            <!-- URL Submission Card -->
-            <div class="card card-custom p-4 shadow-sm border-0 mb-3">
-                <form action="{{ url_for('scan') }}" method="POST" id="scanForm" onsubmit="showLoading()">
-                    <div class="input-group input-group-lg mb-3">
-                        <span class="input-group-text bg-white border-end-0 text-muted ps-3">
-                            <i class="bi bi-globe2"></i>
-                        </span>
-                        <input type="text" 
-                               name="url" 
-                               id="urlInput"
-                               class="form-control border-start-0 ps-1" 
-                               placeholder="https://example.com" 
-                               aria-label="Target Website URL">
-                        <button class="btn btn-primary px-4 fw-semibold" type="submit" id="submitBtn">
-                            <i class="bi bi-play-fill me-1"></i> Run Accessibility Audit
-                        </button>
-                    </div>
+            <!-- Command Scanner Box -->
+            <div class="pro-card p-4 mx-auto text-start shadow-sm mb-4" style="max-width: 760px;">
+                
+                <!-- Input Mode Tabs -->
+                <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                    <ul class="nav nav-pills gap-1" id="scanModeTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="btn btn-sm btn-pro-secondary active py-1 px-3 fw-medium" id="url-tab" data-bs-toggle="pill" data-bs-target="#url-pane" type="button" role="tab" style="border-radius: 6px;">
+                                <i class="bi bi-globe me-1 text-secondary"></i> Target URL
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="btn btn-sm btn-pro-secondary py-1 px-3 fw-medium" id="html-tab" data-bs-toggle="pill" data-bs-target="#html-pane" type="button" role="tab" style="border-radius: 6px;">
+                                <i class="bi bi-code-slash me-1 text-secondary"></i> Direct HTML Snippet
+                            </button>
+                        </li>
+                    </ul>
 
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
-                        <div>
-                            <i class="bi bi-lightning-charge text-warning"></i> Fast static DOM analysis (10 Core WCAG Rules)
-                        </div>
-                        <a class="text-decoration-none fw-medium text-primary" data-bs-toggle="collapse" href="#htmlInputCollapse">
-                            <i class="bi bi-code-slash me-1"></i> Or test custom HTML snippet directly
-                        </a>
-                    </div>
+                    <span class="text-muted small d-none d-sm-inline">
+                        <i class="bi bi-shield-check text-success me-1"></i> Safe SSRF Sandboxed
+                    </span>
+                </div>
 
-                    <!-- Direct HTML Input Accordion (ideal for offline tests or unit evaluations) -->
-                    <div class="collapse mt-3 text-start" id="htmlInputCollapse">
-                        <div class="p-3 bg-light rounded-3 border">
-                            <label class="form-label fw-semibold text-dark small mb-1">Paste HTML Code to Audit:</label>
-                            <textarea name="custom_html" id="customHtml" class="form-control font-monospace" rows="5" placeholder="<!DOCTYPE html><html><head><title>Test</title></head><body><img src='test.jpg'><button></button></body></html>"></textarea>
-                            <div class="mt-2 text-end">
-                                <button type="button" class="btn btn-sm btn-outline-secondary me-2" onclick="loadSampleHtml()">
-                                    <i class="bi bi-file-earmark-code me-1"></i> Insert Sample Flawed HTML
+                <form action="{{ url_for('scan') }}" method="POST" id="scanForm" onsubmit="showLoadingState()">
+                    <div class="tab-content" id="scanModeContent">
+                        
+                        <!-- URL Mode -->
+                        <div class="tab-pane fade show active" id="url-pane" role="tabpanel">
+                            <div class="input-group mb-2">
+                                <span class="input-group-text bg-white border-end-0 text-muted ps-3">
+                                    <i class="bi bi-link-45deg fs-5"></i>
+                                </span>
+                                <input type="text" 
+                                       name="url" 
+                                       id="urlInput"
+                                       class="form-control border-start-0 ps-1 py-2 font-monospace" 
+                                       style="font-size: 0.95rem;"
+                                       placeholder="https://example.com" 
+                                       aria-label="Target Website URL">
+                                <button class="btn-pro-primary px-4" type="submit" id="submitBtn">
+                                    <span>Run Audit</span>
+                                    <i class="bi bi-arrow-right"></i>
                                 </button>
-                                <button type="submit" class="btn btn-sm btn-dark">
-                                    Audit HTML Snippet
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small pt-1 px-1">
+                                <span>Enter any public HTTP or HTTPS web endpoint.</span>
+                                <span class="text-mono" style="font-size: 0.75rem;">Press ↵ Enter to scan</span>
+                            </div>
+                        </div>
+
+                        <!-- Raw HTML Mode -->
+                        <div class="tab-pane fade" id="html-pane" role="tabpanel">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label text-secondary small fw-medium mb-0">HTML Source Code:</label>
+                                    <button type="button" class="btn btn-link text-decoration-none text-muted p-0 small" onclick="loadSampleHtml()">
+                                        <i class="bi bi-arrow-clockwise me-1"></i> Load Sample Flawed Code
+                                    </button>
+                                </div>
+                                <textarea name="custom_html" id="customHtml" class="form-control font-monospace text-dark" rows="6" style="font-size: 0.82rem; background: #fafafa;" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <head><title>Page Title</title></head>&#10;  <body>&#10;    <img src='banner.jpg'>&#10;  </body>&#10;</html>"></textarea>
+                            </div>
+                            <div class="text-end">
+                                <button type="submit" class="btn-pro-primary px-4">
+                                    <span>Audit HTML Source</span>
+                                    <i class="bi bi-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
+
                     </div>
                 </form>
 
                 <!-- Loading State Overlay -->
                 <div id="loadingIndicator" class="d-none py-4 text-center">
-                    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
-                    <h5 class="fw-bold">Crawling Target & Inspecting DOM...</h5>
-                    <p class="text-muted small">Evaluating against 10 WCAG accessibility criteria and generating code fixes.</p>
+                    <div class="spinner-border spinner-border-sm text-dark mb-2" role="status"></div>
+                    <div class="fw-semibold text-dark small">Traversing DOM Tree &amp; Evaluating WCAG Rules...</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Parsing elements, running contrast analysis, and computing repair patches.</div>
                 </div>
+
             </div>
 
-            <!-- Quick Demo URLs -->
-            <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap text-muted small">
-                <span>Try quick demos:</span>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2" onclick="setDemoUrl('https://example.com')">example.com</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2" onclick="setDemoUrl('https://w3.org')">w3.org</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2" onclick="loadSampleHtmlAndSubmit()">Sample Violations Demo</button>
+            <!-- Preset Examples -->
+            <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap" style="font-size: 0.82rem;">
+                <span class="text-muted">Quick test presets:</span>
+                <button type="button" class="btn btn-pro-secondary btn-sm py-0 px-2" onclick="setDemoUrl('https://example.com')">example.com</button>
+                <button type="button" class="btn btn-pro-secondary btn-sm py-0 px-2" onclick="setDemoUrl('https://w3.org')">w3.org</button>
+                <button type="button" class="btn btn-pro-secondary btn-sm py-0 px-2" onclick="loadSampleHtmlAndSubmit()">Sample Violations Benchmark</button>
             </div>
+
         </div>
     </div>
 
-    <!-- The 10 Evaluated WCAG Rules Section -->
-    <div class="row g-4 mt-2">
-        <div class="col-12 text-center mb-2">
-            <h3 class="fw-bold text-dark">Automated Rules Enforced</h3>
-            <p class="text-muted">The core engine inspects every element in the DOM tree against these 10 predefined accessibility rules:</p>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-01</span>
-                    <h6 class="mb-0 fw-bold">Missing Alt Text</h6>
-                </div>
-                <p class="text-muted small mb-0">Detects <code>&lt;img&gt;</code> tags missing alt attributes or with empty non-decorative descriptions.</p>
+    <!-- Core Rules Specification Grid -->
+    <div class="pt-4 border-top">
+        <div class="row align-items-end justify-content-between mb-4">
+            <div class="col-md-7">
+                <span class="text-uppercase tracking-wider text-muted fw-semibold" style="font-size: 0.72rem;">Rule Engine Matrix</span>
+                <h3 class="fw-bold text-dark mt-1 mb-0" style="letter-spacing: -0.02em;">
+                    10 Automated Accessibility Evaluators
+                </h3>
+            </div>
+            <div class="col-md-5 text-md-end text-muted small mt-2 mt-md-0">
+                Conforms with W3C Web Content Accessibility Guidelines 2.1 Level A / AA
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-02</span>
-                    <h6 class="mb-0 fw-bold">Missing Page Title</h6>
+        <div class="row g-3">
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-01</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 1.1.1</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Missing Alternative Text</h6>
+                    <p class="text-secondary small mb-0">Checks <code>&lt;img&gt;</code> elements for meaningful non-empty <code>alt</code> attributes or <code>role="presentation"</code>.</p>
                 </div>
-                <p class="text-muted small mb-0">Verifies that the document <code>&lt;head&gt;</code> contains a non-empty, descriptive <code>&lt;title&gt;</code>.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-03</span>
-                    <h6 class="mb-0 fw-bold">Missing Language Attribute</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-02</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 2.4.2</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Document Title Presence</h6>
+                    <p class="text-secondary small mb-0">Verifies document <code>&lt;head&gt;</code> contains an oriented, non-empty <code>&lt;title&gt;</code> descriptor.</p>
                 </div>
-                <p class="text-muted small mb-0">Confirms the root <code>&lt;html&gt;</code> tag defines a valid <code>lang</code> code for screen reader synthesis.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-04</span>
-                    <h6 class="mb-0 fw-bold">Missing Form Labels</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-03</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 3.1.1</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Language Code Definition</h6>
+                    <p class="text-secondary small mb-0">Ensures root <code>&lt;html&gt;</code> tag has a valid ISO <code>lang</code> attribute for screen speech synthesis engines.</p>
                 </div>
-                <p class="text-muted small mb-0">Ensures inputs, textareas, and select menus have matching <code>&lt;label for&gt;</code> or aria labels.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-05</span>
-                    <h6 class="mb-0 fw-bold">Empty Buttons</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-04</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 1.3.1</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Form Control Association</h6>
+                    <p class="text-secondary small mb-0">Audits <code>input</code>, <code>textarea</code>, and <code>select</code> for matching <code>&lt;label for&gt;</code> or aria attributes.</p>
                 </div>
-                <p class="text-muted small mb-0">Flags <code>&lt;button&gt;</code> elements that lack discernible text, aria-labels, or labeled icons.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-06</span>
-                    <h6 class="mb-0 fw-bold">Improper Heading Hierarchy</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-05</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 4.1.2</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Discernible Button Names</h6>
+                    <p class="text-secondary small mb-0">Identifies empty <code>&lt;button&gt;</code> elements lacking text nodes, aria-labels, or labeled icons.</p>
                 </div>
-                <p class="text-muted small mb-0">Checks <code>h1-h6</code> sequence for skipped levels (e.g. jumping h1 to h3) and missing h1 titles.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-07</span>
-                    <h6 class="mb-0 fw-bold">Non-Descriptive Anchor Text</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-06</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 1.3.1</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Sequential Heading Order</h6>
+                    <p class="text-secondary small mb-0">Detects skipped heading levels (e.g. jumping from <code>h1</code> to <code>h3</code>) and missing top-level <code>h1</code> titles.</p>
                 </div>
-                <p class="text-muted small mb-0">Catches vague link anchors like "click here" or empty links with no discernible target context.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-08</span>
-                    <h6 class="mb-0 fw-bold">Missing ARIA Attributes</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-07</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 2.4.4</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Descriptive Anchor Links</h6>
+                    <p class="text-secondary small mb-0">Flags non-descriptive generic anchors (e.g. "click here", "read more") lacking target context.</p>
                 </div>
-                <p class="text-muted small mb-0">Identifies interactive elements with click triggers missing keyboard roles, tabindex, or aria states.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-09</span>
-                    <h6 class="mb-0 fw-bold">Accessibility HTML Errors</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-08</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 4.1.2</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Interactive ARIA Attributes</h6>
+                    <p class="text-secondary small mb-0">Flags clickable non-semantic elements missing keyboard navigation roles or disclosure states.</p>
                 </div>
-                <p class="text-muted small mb-0">Detects duplicate <code>id</code> attributes across the DOM that break label bindings and ARIA references.</p>
             </div>
-        </div>
 
-        <div class="col-md-6 col-lg-4 mx-auto">
-            <div class="card card-custom p-3 h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="p-2 bg-primary-subtle text-primary rounded-3 fw-bold">R-10</span>
-                    <h6 class="mb-0 fw-bold">Color Contrast Minimum</h6>
+            <div class="col-md-6 col-lg-4">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-09</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 4.1.1</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Duplicate ID Validation</h6>
+                    <p class="text-secondary small mb-0">Detects duplicate HTML <code>id</code> attributes across the DOM that break assistive form bindings.</p>
                 </div>
-                <p class="text-muted small mb-0">Calculates relative luminance of inline styles, verifying minimum 4.5:1 contrast for normal text.</p>
             </div>
+
+            <div class="col-md-6 col-lg-4 mx-auto">
+                <div class="pro-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-secondary-subtle text-dark border font-monospace" style="font-size: 0.72rem;">R-10</span>
+                        <span class="text-muted small text-mono" style="font-size: 0.7rem;">WCAG 1.4.3</span>
+                    </div>
+                    <h6 class="fw-semibold text-dark mb-1">Color Contrast Ratio</h6>
+                    <p class="text-secondary small mb-0">Computes relative luminance for inline styling to enforce the 4.5:1 minimum contrast threshold.</p>
+                </div>
+            </div>
+
         </div>
     </div>
+
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    function showLoading() {
+    function showLoadingState() {
         document.getElementById('loadingIndicator').classList.remove('d-none');
         document.getElementById('submitBtn').disabled = true;
     }
 
     function setDemoUrl(url) {
         document.getElementById('urlInput').value = url;
+        const urlTab = new bootstrap.Tab(document.getElementById('url-tab'));
+        urlTab.show();
     }
 
-    const sampleFlawedHTML = `<!DOCTYPE html>
+    const sampleBenchmarkHTML = `<!DOCTYPE html>
 <html>
 <head>
-    <!-- Missing <title> (R-02) and Missing <html lang> (R-03) -->
+    <!-- R-02: Missing Page Title -->
 </head>
 <body>
-    <h1>Sample Accessible Web Page</h1>
+    <h1>Accessibility Evaluation Page</h1>
     
-    <!-- Skipped Heading Level h1 to h3 (R-06) -->
-    <h3>Section Without H2</h3>
+    <!-- R-06: Skipped Heading Level -->
+    <h3>Subsection Skipping H2</h3>
 
-    <!-- Missing Alt Text (R-01) -->
-    <img src="banner.jpg">
+    <!-- R-01: Missing Alt Text -->
+    <img src="product.jpg">
 
-    <!-- Missing Form Label (R-04) -->
-    <input type="text" name="email" placeholder="Enter email">
+    <!-- R-04: Missing Form Label -->
+    <input type="text" name="email" placeholder="user@company.com">
 
-    <!-- Empty Button (R-05) -->
+    <!-- R-05: Empty Button -->
     <button><i class="bi bi-trash"></i></button>
 
-    <!-- Non-descriptive Link (R-07) -->
-    <p>Read our policy <a href="/policy">click here</a>.</p>
+    <!-- R-07: Non-descriptive Link -->
+    <p>For more information, please <a href="/details">click here</a>.</p>
 
-    <!-- Interactive div missing role/tabindex (R-08) -->
-    <div onclick="openMenu()">Clickable Dropdown</div>
+    <!-- R-08: Clickable Element Missing Role/Tabindex -->
+    <div onclick="toggleMenu()">Interactive Navigation Item</div>
 
-    <!-- Duplicate IDs (R-09) -->
-    <div id="duplicate-item">Item 1</div>
-    <div id="duplicate-item">Item 2</div>
+    <!-- R-09: Duplicate Element IDs -->
+    <div id="navigation-bar">Primary Nav</div>
+    <div id="navigation-bar">Secondary Nav</div>
 
-    <!-- Poor Color Contrast (R-10) -->
-    <p style="color: #999999; background-color: #ffffff;">Hard to read low contrast text.</p>
+    <!-- R-10: Low Contrast Inline Style -->
+    <p style="color: #999999; background-color: #ffffff;">Subtle text failing the 4.5:1 ratio.</p>
 </body>
 </html>`;
 
     function loadSampleHtml() {
-        document.getElementById('customHtml').value = sampleFlawedHTML;
+        document.getElementById('customHtml').value = sampleBenchmarkHTML;
     }
 
     function loadSampleHtmlAndSubmit() {
-        const collapseEl = new bootstrap.Collapse(document.getElementById('htmlInputCollapse'), { show: true });
-        document.getElementById('customHtml').value = sampleFlawedHTML;
+        const htmlTab = new bootstrap.Tab(document.getElementById('html-tab'));
+        htmlTab.show();
+        document.getElementById('customHtml').value = sampleBenchmarkHTML;
         document.getElementById('urlInput').value = '';
         setTimeout(() => {
             document.getElementById('scanForm').submit();
-        }, 300);
+        }, 200);
     }
 </script>
 {% endblock %}

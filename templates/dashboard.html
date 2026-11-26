@@ -1,143 +1,179 @@
 {% extends 'base.html' %}
 
-{% block title %}Audit Results & Recommendations — {{ target_url }}{% endblock %}
+{% block title %}Audit Report &mdash; {{ target_url }}{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
-    <!-- Top Breadcrumb & Action Bar -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <!-- Top Action & Navigation Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
         <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Audit Report</li>
-                </ol>
-            </nav>
-            <h2 class="fw-bold mb-0 text-dark">
-                Accessibility Audit Report
-            </h2>
-            <div class="text-muted small mt-1">
-                Target: <span class="badge bg-light text-primary border font-monospace px-2 py-1">{{ target_url }}</span>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <a href="{{ url_for('index') }}" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-arrow-left"></i> Scanner
+                </a>
+                <span class="text-faint">&bull;</span>
+                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.72rem;">Audit ID: #{{ scan_id or 'live' }}</span>
                 {% if scan_date %}
-                &bull; Scanned: {{ scan_date.strftime('%b %d, %Y %H:%M UTC') }}
+                <span class="text-faint">&bull;</span>
+                <span class="text-muted small">{{ scan_date.strftime('%b %d, %Y &bull; %H:%M UTC') | safe }}</span>
                 {% endif %}
+            </div>
+            
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h3 class="fw-bold text-dark mb-0" style="letter-spacing: -0.02em;">
+                    Accessibility Audit Report
+                </h3>
+                <span class="badge bg-secondary-subtle text-dark border font-monospace text-truncate px-2 py-1" style="max-width: 380px;">
+                    {{ target_url }}
+                </span>
             </div>
         </div>
 
-        <div class="d-flex gap-2">
-            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm px-3">
-                <i class="bi bi-arrow-left me-1"></i> New Audit
+        <!-- Action Buttons -->
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('index') }}" class="btn-pro-secondary btn-sm py-1 px-3">
+                <i class="bi bi-plus-lg"></i>
+                <span>New Audit</span>
             </a>
 
             {% if scan_id %}
-            <a href="{{ url_for('download_saved_pdf', scan_id=scan_id) }}" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm">
-                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
+            <a href="{{ url_for('download_saved_pdf', scan_id=scan_id) }}" class="btn-pro-primary btn-sm py-1 px-3">
+                <i class="bi bi-download"></i>
+                <span>Export PDF Report</span>
             </a>
             {% else %}
-            <a href="{{ url_for('download_guest_pdf') }}" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm">
-                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
+            <a href="{{ url_for('download_guest_pdf') }}" class="btn-pro-primary btn-sm py-1 px-3">
+                <i class="bi bi-download"></i>
+                <span>Export PDF Report</span>
             </a>
             {% endif %}
         </div>
     </div>
 
     {% if is_guest %}
-    <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-3 mb-4" role="alert">
-        <i class="bi bi-info-circle-fill fs-4 text-info"></i>
-        <div class="flex-grow-1">
-            <strong>Guest Audit Mode:</strong> This scan is not permanently saved. 
-            <a href="{{ url_for('register') }}" class="alert-link fw-semibold">Create a free account</a> or 
-            <a href="{{ url_for('login') }}" class="alert-link fw-semibold">log in</a> to store historical reports and monitor compliance trends over time.
+    <div class="alert alert-light border py-2 px-3 small d-flex align-items-center justify-content-between mb-4 shadow-sm" style="border-radius: 8px;">
+        <div class="d-flex align-items-center gap-2 text-secondary">
+            <i class="bi bi-info-circle text-primary"></i>
+            <span><strong>Guest Scan Mode:</strong> This report is held in a temporary session. <a href="{{ url_for('register') }}" class="fw-semibold text-dark text-decoration-underline">Create an account</a> to persist your audit records and track compliance scores over time.</span>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <a href="{{ url_for('register') }}" class="btn btn-pro-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;">Save Reports</a>
     </div>
     {% endif %}
 
-    <!-- Score & Stats Cards -->
+    <!-- Executive Metrics Grid -->
     <div class="row g-3 mb-4">
-        <!-- Main Score Gauge Card -->
+        
+        <!-- Score Overview Card -->
         <div class="col-lg-4 col-md-5">
-            <div class="card card-custom p-4 text-center h-100 d-flex flex-column justify-content-center">
-                <span class="text-uppercase tracking-wider text-muted fw-bold small mb-2">Overall Compliance Score</span>
-                <div class="display-3 fw-bolder text-{{ score_data.color }} mb-1">
-                    {{ score_data.total_score }}<span class="fs-4 text-muted">/100</span>
-                </div>
+            <div class="pro-card p-4 h-100 d-flex flex-column justify-content-between">
                 <div>
-                    <span class="badge bg-{{ score_data.color }}-subtle text-{{ score_data.color }} border border-{{ score_data.color }}-subtle px-3 py-1 rounded-pill fw-semibold">
-                        Grade {{ score_data.grade }} &bull; {{ score_data.status }}
-                    </span>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-uppercase tracking-wider text-muted fw-semibold" style="font-size: 0.72rem;">Conformance Score</span>
+                        <span class="badge badge-pro badge-{{ 'Low' if score_data.total_score >= 80 else ('High' if score_data.total_score >= 50 else 'Critical') }}">
+                            Grade {{ score_data.grade }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-baseline gap-2 mb-2">
+                        <span class="display-4 fw-bold text-dark text-mono" style="letter-spacing: -0.04em;">
+                            {{ score_data.total_score }}
+                        </span>
+                        <span class="text-muted fw-medium fs-5">/ 100</span>
+                    </div>
+
+                    <p class="text-secondary small mb-3">
+                        Status: <strong class="text-dark">{{ score_data.status }}</strong> based on 10 automated WCAG DOM verification rules.
+                    </p>
                 </div>
-                <div class="mt-3 text-muted small">
-                    Based on 10 standard WCAG 2.1 DOM evaluation rules.
+
+                <!-- Minimal Progress Meter -->
+                <div>
+                    <div class="progress" style="height: 6px; background: #eef0f3; border-radius: 999px;">
+                        <div class="progress-bar {% if score_data.total_score >= 80 %}bg-success{% elif score_data.total_score >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                             role="progressbar" 
+                             style="width: {{ score_data.total_score }}%; border-radius: 999px;">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted text-mono pt-1" style="font-size: 0.7rem;">
+                        <span>0% Failing</span>
+                        <span>100% Target</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Metric Details Card -->
+        <!-- Telemetry Breakdown Card -->
         <div class="col-lg-8 col-md-7">
-            <div class="card card-custom p-4 h-100">
-                <h6 class="fw-bold text-dark mb-3">Evaluation Summary</h6>
-                <div class="row g-3 text-center mb-3">
-                    <div class="col-4">
-                        <div class="p-3 bg-light rounded-3">
-                            <div class="fs-3 fw-bold text-success">{{ score_data.passed_rules }}</div>
-                            <div class="text-muted small">Rules Passed</div>
+            <div class="pro-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="fw-semibold text-dark mb-3" style="font-size: 0.9rem;">Evaluation Summary</h6>
+                    
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <div class="p-3 border rounded-3 bg-light text-center">
+                                <div class="fs-4 fw-bold text-success text-mono">{{ score_data.passed_rules }}</div>
+                                <div class="text-muted small">Passed Rules</div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="p-3 bg-light rounded-3">
-                            <div class="fs-3 fw-bold text-danger">{{ score_data.failed_rules }}</div>
-                            <div class="text-muted small">Rules Failed</div>
+                        <div class="col-4">
+                            <div class="p-3 border rounded-3 bg-light text-center">
+                                <div class="fs-4 fw-bold text-danger text-mono">{{ score_data.failed_rules }}</div>
+                                <div class="text-muted small">Failed Rules</div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="p-3 bg-light rounded-3">
-                            <div class="fs-3 fw-bold text-dark">{{ score_data.total_issues }}</div>
-                            <div class="text-muted small">Total Violations</div>
+                        <div class="col-4">
+                            <div class="p-3 border rounded-3 bg-light text-center">
+                                <div class="fs-4 fw-bold text-dark text-mono">{{ score_data.total_issues }}</div>
+                                <div class="text-muted small">Detected Violations</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Severity Pills -->
-                <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-                    <span class="badge badge-severity-Critical py-2 px-3 rounded-pill fw-semibold">
-                        <i class="bi bi-shield-x me-1"></i> Critical: {{ score_data.severity_breakdown.Critical }}
+                <!-- Severity Distribution Bar -->
+                <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top" style="font-size: 0.8rem;">
+                    <span class="text-muted fw-medium me-1">Breakdown:</span>
+                    <span class="badge badge-pro badge-Critical">
+                        <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> Critical: {{ score_data.severity_breakdown.Critical }}
                     </span>
-                    <span class="badge badge-severity-High py-2 px-3 rounded-pill fw-semibold">
-                        <i class="bi bi-exclamation-octagon me-1"></i> High: {{ score_data.severity_breakdown.High }}
+                    <span class="badge badge-pro badge-High">
+                        <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> High: {{ score_data.severity_breakdown.High }}
                     </span>
-                    <span class="badge badge-severity-Medium py-2 px-3 rounded-pill fw-semibold">
-                        <i class="bi bi-exclamation-triangle me-1"></i> Medium: {{ score_data.severity_breakdown.Medium }}
+                    <span class="badge badge-pro badge-Medium">
+                        <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> Medium: {{ score_data.severity_breakdown.Medium }}
                     </span>
-                    <span class="badge badge-severity-Low py-2 px-3 rounded-pill fw-semibold">
-                        <i class="bi bi-info-circle me-1"></i> Low: {{ score_data.severity_breakdown.Low }}
+                    <span class="badge badge-pro badge-Low">
+                        <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> Low: {{ score_data.severity_breakdown.Low }}
                     </span>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <!-- Rule Breakdown Checklist -->
-    <div class="card card-custom p-4 mb-4">
-        <h6 class="fw-bold text-dark mb-3 d-flex justify-content-between align-items-center">
-            <span>Rules Evaluation Matrix</span>
-            <span class="badge bg-secondary-subtle text-secondary small fw-normal">10 Automated Rules</span>
-        </h6>
+    <!-- Rule Evaluation Matrix (Compact Accordion/Grid) -->
+    <div class="pro-card p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold text-dark small">Rule Verification Matrix</span>
+            <span class="text-muted text-mono" style="font-size: 0.72rem;">10 Checks Executed</span>
+        </div>
         <div class="row g-2">
             {% for r in score_data.rule_status %}
             <div class="col-md-6 col-lg-4">
-                <div class="p-2 border rounded-3 d-flex align-items-center justify-content-between {% if r.passed %}bg-white{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+                <div class="p-2 border rounded-2 d-flex align-items-center justify-content-between {% if r.passed %}bg-white{% else %}bg-light border-danger-subtle{% endif %}">
                     <div class="d-flex align-items-center gap-2 overflow-hidden">
                         {% if r.passed %}
-                        <i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 0.85rem;"></i>
                         {% else %}
-                        <i class="bi bi-x-circle-fill text-danger flex-shrink-0"></i>
+                        <i class="bi bi-x-circle-fill text-danger" style="font-size: 0.85rem;"></i>
                         {% endif %}
-                        <span class="small fw-semibold text-truncate">{{ r.id }}: {{ r.name }}</span>
+                        <span class="small text-truncate fw-medium {% if not r.passed %}text-danger{% else %}text-secondary{% endif %}">
+                            {{ r.id }}: {{ r.name }}
+                        </span>
                     </div>
                     {% if not r.passed %}
-                    <span class="badge bg-danger rounded-pill flex-shrink-0">{{ r.issue_count }}</span>
+                    <span class="badge bg-danger rounded-pill px-2 py-0 text-mono" style="font-size: 0.68rem;">{{ r.issue_count }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -146,76 +182,107 @@
     </div>
 
     <!-- Filter Buttons & Violations Section -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h4 class="fw-bold text-dark mb-0">
-            Detected Issues & Code Remediation
-        </h4>
-        <div class="btn-group btn-group-sm" role="group" id="filterButtonGroup">
-            <button type="button" class="btn btn-outline-secondary active" onclick="filterIssues('all', this)">All ({{ issues|length }})</button>
-            <button type="button" class="btn btn-outline-danger" onclick="filterIssues('Critical', this)">Critical</button>
-            <button type="button" class="btn btn-outline-warning text-dark" onclick="filterIssues('High', this)">High</button>
-            <button type="button" class="btn btn-outline-secondary" onclick="filterIssues('Medium', this)">Medium</button>
-            <button type="button" class="btn btn-outline-info text-dark" onclick="filterIssues('Low', this)">Low</button>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pt-2">
+        <div>
+            <h4 class="fw-bold text-dark mb-0" style="letter-spacing: -0.02em;">
+                Detected Issues &amp; Code Remediation
+            </h4>
+            <div class="text-muted small mt-1">Review the offending DOM nodes and deploy the code remediation patches.</div>
+        </div>
+
+        <!-- Filter Segmented Control -->
+        <div class="btn-group btn-group-sm" role="group" id="filterButtonGroup" style="border-radius: 8px;">
+            <button type="button" class="btn btn-pro-secondary active" onclick="filterIssues('all', this)">All ({{ issues|length }})</button>
+            <button type="button" class="btn btn-pro-secondary text-danger" onclick="filterIssues('Critical', this)">Critical</button>
+            <button type="button" class="btn btn-pro-secondary text-warning" onclick="filterIssues('High', this)">High</button>
+            <button type="button" class="btn btn-pro-secondary text-primary" onclick="filterIssues('Medium', this)">Medium</button>
+            <button type="button" class="btn btn-pro-secondary text-muted" onclick="filterIssues('Low', this)">Low</button>
         </div>
     </div>
 
     {% if issues %}
     <div class="vstack gap-3" id="issuesList">
         {% for issue in issues %}
-        <div class="card card-custom p-4 issue-item border-start border-4 border-{% if issue.severity == 'Critical' %}danger{% elif issue.severity == 'High' %}warning{% elif issue.severity == 'Medium' %}info{% else %}primary{% endif %}" data-severity="{{ issue.severity }}">
+        <div class="pro-card p-4 issue-item border-start border-4 border-{% if issue.severity == 'Critical' %}danger{% elif issue.severity == 'High' %}warning{% elif issue.severity == 'Medium' %}primary{% else %}secondary{% endif %}" data-severity="{{ issue.severity }}">
+            
+            <!-- Issue Meta Header -->
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2 flex-wrap">
-                <div>
-                    <span class="badge badge-severity-{{ issue.severity }} me-2 fw-semibold px-2 py-1 rounded-pill">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    
+                    <!-- Page & Line Location -->
+                    <span class="badge bg-secondary-subtle text-dark border font-monospace px-2 py-1" style="font-size: 0.72rem;">
+                        <i class="bi bi-file-earmark-code me-1 text-muted"></i>{{ issue.page_number or 'Page 1' }} : Line {{ issue.line_number or '1' }}
+                    </span>
+
+                    <!-- Severity Badge -->
+                    <span class="badge badge-pro badge-{{ issue.severity }}">
                         {{ issue.severity }}
                     </span>
-                    <span class="badge bg-secondary-subtle text-secondary font-monospace px-2 py-1">
+
+                    <!-- Rule ID -->
+                    <span class="badge bg-light text-muted border font-monospace px-2 py-1" style="font-size: 0.72rem;">
                         {{ issue.rule_id }}
                     </span>
-                    <h5 class="fw-bold d-inline ms-2 text-dark">
+
+                    <h5 class="fw-semibold text-dark mb-0 ms-1" style="font-size: 1rem;">
                         {{ issue.rule_name }}
                     </h5>
                 </div>
-                <span class="text-muted small font-monospace">
+
+                <!-- WCAG Standard Reference Tag -->
+                <span class="badge bg-light text-muted border text-mono" style="font-size: 0.72rem;">
                     {{ issue.wcag }}
                 </span>
             </div>
 
-            <p class="text-muted small mb-3">
-                <strong>Why this matters:</strong> {{ issue.explanation }}
+            <!-- Problem Explanation -->
+            <p class="text-secondary small mb-3" style="line-height: 1.55;">
+                <strong class="text-dark">Impact:</strong> {{ issue.explanation }}
             </p>
 
+            <!-- Code Comparison Block (Offending vs Recommended Fix) -->
             <div class="row g-3">
-                <!-- Faulty Snippet -->
+                
+                <!-- Left: Offending Snippet -->
                 <div class="col-lg-6">
-                    <label class="form-label text-danger small fw-bold mb-1">
-                        <i class="bi bi-x-octagon me-1"></i> Offending HTML Snippet:
-                    </label>
-                    <div class="code-box">
-                        <code>{{ issue.element }}</code>
+                    <div class="code-inspector h-100">
+                        <div class="code-header">
+                            <span>
+                                <i class="bi bi-dash-circle-fill text-danger me-1"></i>
+                                Offending Snippet &bull; Line {{ issue.line_number or '1' }}
+                            </span>
+                            <span class="badge bg-danger-subtle text-danger" style="font-size: 0.65rem;">VIOLATION</span>
+                        </div>
+                        <pre class="code-body"><code>{{ issue.element }}</code></pre>
                     </div>
                 </div>
 
-                <!-- Remediation Fix -->
+                <!-- Right: Remediation Fix -->
                 <div class="col-lg-6">
-                    <label class="form-label text-success small fw-bold mb-1">
-                        <i class="bi bi-check-circle me-1"></i> Recommended Fix:
-                    </label>
-                    <div class="code-box">
-                        <button type="button" class="btn btn-sm btn-outline-light copy-btn" onclick="copyCode('fix-code-{{ loop.index }}', this)">
-                            <i class="bi bi-clipboard"></i> Copy Fix
-                        </button>
-                        <code id="fix-code-{{ loop.index }}">{{ issue.fix }}</code>
+                    <div class="code-inspector h-100" style="border-color: #238636;">
+                        <div class="code-header" style="background: #121d15; border-color: #238636;">
+                            <span style="color: #7ee787;">
+                                <i class="bi bi-plus-circle-fill text-success me-1"></i>
+                                Proposed Remediation Patch
+                            </span>
+                            <button type="button" class="btn btn-link text-decoration-none text-light p-0 small text-mono" style="font-size: 0.72rem;" onclick="copyCode('fix-code-{{ loop.index }}', this)">
+                                <i class="bi bi-clipboard me-1"></i> Copy Snippet
+                            </button>
+                        </div>
+                        <pre class="code-body" style="color: #aff5b4;"><code id="fix-code-{{ loop.index }}">{{ issue.fix }}</code></pre>
                     </div>
                 </div>
+
             </div>
+
         </div>
         {% endfor %}
     </div>
     {% else %}
-    <div class="card card-custom p-5 text-center">
-        <i class="bi bi-check2-circle text-success display-1 mb-3"></i>
-        <h4 class="fw-bold text-dark">Congratulations! No Violations Found</h4>
-        <p class="text-muted mb-0">This web page meets all 10 evaluated WCAG 2.1 accessibility criteria.</p>
+    <div class="pro-card p-5 text-center">
+        <i class="bi bi-check2-circle text-success display-3 mb-3"></i>
+        <h4 class="fw-bold text-dark">Zero Accessibility Violations Detected</h4>
+        <p class="text-secondary small mb-0">The target DOM structure successfully satisfies all 10 evaluated WCAG 2.1 criteria.</p>
     </div>
     {% endif %}
 
@@ -225,9 +292,12 @@
 {% block scripts %}
 <script>
     function filterIssues(severity, btn) {
-        // Toggle active button style
-        document.querySelectorAll('#filterButtonGroup button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#filterButtonGroup button').forEach(b => {
+            b.classList.remove('active');
+            b.style.fontWeight = 'normal';
+        });
         btn.classList.add('active');
+        btn.style.fontWeight = '600';
 
         const items = document.querySelectorAll('.issue-item');
         items.forEach(item => {

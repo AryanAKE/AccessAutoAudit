@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Audit History & Compliance Trends — AccessAutoAudit{% endblock %}
+{% block title %}Audit History & Compliance Trends &mdash; AccessAutoAudit{% endblock %}
 
 {% block head %}
 <!-- Chart.js CDN -->
@@ -10,39 +10,79 @@
 {% block content %}
 <div class="container py-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <!-- Header & Action -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 pb-3 border-bottom">
         <div>
-            <h2 class="fw-bold text-dark mb-1">
-                <i class="bi bi-clock-history text-primary me-2"></i>Audit History & Compliance Trends
-            </h2>
-            <p class="text-muted small mb-0">Track your accessibility scores over time to measure digital compliance improvements.</p>
+            <h3 class="fw-bold text-dark mb-1" style="letter-spacing: -0.02em;">
+                Historical Audits &amp; Compliance Trends
+            </h3>
+            <p class="text-secondary small mb-0">Track accessibility compliance progression across all audited digital assets.</p>
         </div>
-        <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm">
-            <i class="bi bi-plus-lg me-1"></i> Launch New Scan
+        <a href="{{ url_for('index') }}" class="btn-pro-primary btn-sm py-1 px-3">
+            <i class="bi bi-plus-lg"></i>
+            <span>New Scan</span>
         </a>
     </div>
 
     {% if scans %}
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="pro-card p-3">
+                <div class="text-muted small mb-1">Total Scans Recorded</div>
+                <div class="fs-4 fw-bold text-dark text-mono">{{ scans|length }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="pro-card p-3">
+                <div class="text-muted small mb-1">Average Score</div>
+                <div class="fs-4 fw-bold text-dark text-mono">
+                    {{ (scans|map(attribute='total_score')|sum / scans|length)|round|int }}<span class="fs-6 text-muted">/100</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="pro-card p-3">
+                <div class="text-muted small mb-1">Latest Compliance Score</div>
+                <div class="fs-4 fw-bold text-dark text-mono">
+                    {{ scans[0].total_score }}<span class="fs-6 text-muted">/100</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="pro-card p-3">
+                <div class="text-muted small mb-1">Last Evaluation Date</div>
+                <div class="fw-semibold text-dark text-mono small pt-1">
+                    {{ scans[0].scan_date.strftime('%b %d, %Y') }}
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Trend Chart Card -->
-    <div class="card card-custom p-4 mb-4">
-        <h6 class="fw-bold text-dark mb-3">Accessibility Score Trends Over Time</h6>
-        <div style="height: 260px;">
+    <div class="pro-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-semibold text-dark small mb-0">Accessibility Score Trajectory</h6>
+            <span class="badge bg-light text-muted border text-mono" style="font-size: 0.72rem;">Historical Progression</span>
+        </div>
+        <div style="height: 250px;">
             <canvas id="scoreTrendChart"></canvas>
         </div>
     </div>
 
-    <!-- Scans Table Card -->
-    <div class="card card-custom overflow-hidden mb-4">
+    <!-- Scans Table Ledger -->
+    <div class="pro-card overflow-hidden mb-4">
         <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
-            <span class="fw-bold text-dark small text-uppercase">Recorded Audits ({{ scans|length }})</span>
+            <span class="fw-semibold text-dark small">Audit Ledger</span>
+            <span class="text-muted small text-mono">{{ scans|length }} Records</span>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light text-muted small text-uppercase">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+                <thead class="table-light text-muted small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                     <tr>
-                        <th class="ps-4">Target Website URL</th>
+                        <th class="ps-4 py-3">Target Endpoint</th>
                         <th>Scan Date</th>
-                        <th>Score</th>
+                        <th>Compliance Score</th>
                         <th>Violations</th>
                         <th class="text-end pe-4">Actions</th>
                     </tr>
@@ -51,34 +91,37 @@
                     {% for scan in scans %}
                     <tr>
                         <td class="ps-4">
-                            <span class="fw-semibold text-dark text-break">{{ scan.target_url }}</span>
+                            <span class="fw-medium text-dark font-monospace">{{ scan.target_url }}</span>
                         </td>
-                        <td class="text-muted small">
-                            {{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}
+                        <td class="text-secondary small">
+                            {{ scan.scan_date.strftime('%b %d, %Y &bull; %H:%M') | safe }}
                         </td>
                         <td>
                             {% if scan.total_score >= 80 %}
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold">
+                            <span class="badge badge-pro badge-Low">
+                                <i class="bi bi-circle-fill text-success" style="font-size: 0.4rem;"></i>
                                 {{ scan.total_score }} / 100
                             </span>
                             {% elif scan.total_score >= 50 %}
-                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill fw-bold text-dark">
+                            <span class="badge badge-pro badge-High">
+                                <i class="bi bi-circle-fill text-warning" style="font-size: 0.4rem;"></i>
                                 {{ scan.total_score }} / 100
                             </span>
                             {% else %}
-                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill fw-bold">
+                            <span class="badge badge-pro badge-Critical">
+                                <i class="bi bi-circle-fill text-danger" style="font-size: 0.4rem;"></i>
                                 {{ scan.total_score }} / 100
                             </span>
                             {% endif %}
                         </td>
                         <td>
-                            <span class="text-secondary small">{{ scan.issues|length }} issue(s)</span>
+                            <span class="text-secondary small text-mono">{{ scan.issues|length }} issue(s)</span>
                         </td>
                         <td class="text-end pe-4">
-                            <a href="{{ url_for('view_report', scan_id=scan.scan_id) }}" class="btn btn-sm btn-outline-primary me-1">
+                            <a href="{{ url_for('view_report', scan_id=scan.scan_id) }}" class="btn btn-pro-secondary btn-sm py-1 px-2 me-1" style="font-size: 0.78rem;">
                                 <i class="bi bi-eye"></i> View Report
                             </a>
-                            <a href="{{ url_for('download_saved_pdf', scan_id=scan.scan_id) }}" class="btn btn-sm btn-outline-secondary">
+                            <a href="{{ url_for('download_saved_pdf', scan_id=scan.scan_id) }}" class="btn btn-pro-secondary btn-sm py-1 px-2 text-muted" style="font-size: 0.78rem;">
                                 <i class="bi bi-download"></i> PDF
                             </a>
                         </td>
@@ -89,13 +132,13 @@
         </div>
     </div>
     {% else %}
-    <div class="card card-custom p-5 text-center">
-        <i class="bi bi-folder2-open text-muted display-3 mb-3"></i>
-        <h4 class="fw-bold text-dark">No Scans Recorded Yet</h4>
-        <p class="text-muted mb-3">You haven't run any accessibility audits while logged in yet.</p>
+    <div class="pro-card p-5 text-center">
+        <i class="bi bi-journal-text text-muted display-4 mb-3"></i>
+        <h5 class="fw-bold text-dark">No Audit Records Found</h5>
+        <p class="text-secondary small mb-3">Run an audit while logged in to track historical metrics.</p>
         <div>
-            <a href="{{ url_for('index') }}" class="btn btn-primary px-4">
-                Run Your First Scan
+            <a href="{{ url_for('index') }}" class="btn-pro-primary px-4">
+                Launch Initial Scan
             </a>
         </div>
     </div>
@@ -116,14 +159,14 @@
         data: {
             labels: labels,
             datasets: [{
-                label: 'Accessibility Score (%)',
+                label: 'Compliance Score (%)',
                 data: scores,
-                borderColor: '#2563eb',
-                backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                borderWidth: 2.5,
+                borderColor: '#09090b',
+                backgroundColor: 'rgba(9, 9, 11, 0.04)',
+                borderWidth: 2,
                 fill: true,
-                tension: 0.3,
-                pointBackgroundColor: '#2563eb',
+                tension: 0.2,
+                pointBackgroundColor: '#09090b',
                 pointRadius: 4,
                 pointHoverRadius: 6
             }]
@@ -139,19 +182,19 @@
                         color: '#f1f5f9'
                     },
                     ticks: {
+                        font: { family: "'JetBrains Mono', monospace", size: 11 },
                         stepSize: 20
                     }
                 },
                 x: {
-                    grid: {
-                        display: false
+                    grid: { display: false },
+                    ticks: {
+                        font: { family: "'JetBrains Mono', monospace", size: 10 }
                     }
                 }
             },
             plugins: {
-                legend: {
-                    display: false
-                }
+                legend: { display: false }
             }
         }
     });
